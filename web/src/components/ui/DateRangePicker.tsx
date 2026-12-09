@@ -1,3 +1,4 @@
+import { t, locale, displayDay } from "../../i18n";
 import {
   useCallback,
   useEffect,
@@ -35,7 +36,7 @@ const MAX_DATE = "9999-12-31";
 // CPA accepts at most 366 inclusive calendar days per report.
 const MAX_DAYS = 366;
 const displayDate = (value: string) =>
-  value ? value.replaceAll("-", "/") : "请选择";
+  value ? displayDay(value) : t("请选择");
 
 function CalendarIcon() {
   return (
@@ -276,7 +277,11 @@ export function DateRangePicker({
         ref={trigger}
         type="button"
         className={styles.trigger}
-        aria-label={`日期范围：${displayDate(value.start)} 至 ${displayDate(value.end)}`}
+        aria-label={t(
+          "日期范围：{0} 至 {1}",
+          displayDate(value.start),
+          displayDate(value.end),
+        )}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
@@ -310,12 +315,13 @@ export function DateRangePicker({
           >
             <div className={styles.header}>
               <span id={`${id}-title`} className={styles.title}>
-                选择日期范围
+                {" "}
+                {t("选择日期范围")}{" "}
               </span>
               <button
                 type="button"
                 className={styles.close}
-                aria-label="关闭日历"
+                aria-label={t("关闭日历")}
                 onClick={() => close()}
               >
                 ×
@@ -327,12 +333,16 @@ export function DateRangePicker({
                   key={part}
                   type="button"
                   className={styles.boundary}
-                  aria-label={`选择${part === "start" ? "开始" : "结束"}日期`}
+                  aria-label={
+                    part === "start" ? t("选择开始日期") : t("选择结束日期")
+                  }
                   aria-pressed={selection === part}
                   disabled={part === "end" && !draft.start}
                   onClick={() => edit(part)}
                 >
-                  <span>{part === "start" ? "开始日期" : "结束日期"}</span>
+                  <span>
+                    {part === "start" ? t("开始日期") : t("结束日期")}
+                  </span>
                   <strong>{displayDate(draft[part])}</strong>
                 </button>
               ))}
@@ -348,7 +358,7 @@ export function DateRangePicker({
                       <button
                         type="button"
                         className={`${styles.nav} ${styles.previous}`}
-                        aria-label="上个月"
+                        aria-label={t("上个月")}
                         disabled={month <= min.slice(0, 7)}
                         onClick={() => navigate(-1)}
                       >
@@ -356,14 +366,21 @@ export function DateRangePicker({
                       </button>
                     )}
                     <span aria-live="polite">
-                      {Number(visibleMonth.slice(0, 4))} 年{" "}
-                      {Number(visibleMonth.slice(5, 7))} 月
+                      {locale === "zh-CN"
+                        ? `${Number(visibleMonth.slice(0, 4))} 年 ${Number(visibleMonth.slice(5, 7))} 月`
+                        : new Intl.DateTimeFormat(locale, {
+                            year: "numeric",
+                            month: "long",
+                            timeZone: "UTC",
+                          }).format(
+                            new Date(visibleMonth + "-01T12:00:00Z"),
+                          )}{" "}
                     </span>
                     {monthIndex === monthCount - 1 && (
                       <button
                         type="button"
                         className={`${styles.nav} ${styles.next}`}
-                        aria-label="下个月"
+                        aria-label={t("下个月")}
                         disabled={months.at(-1)! >= max.slice(0, 7)}
                         onClick={() => navigate(1)}
                       >
@@ -374,18 +391,24 @@ export function DateRangePicker({
                   <table
                     className={styles.calendar}
                     role="grid"
-                    aria-label={`${visibleMonth} 日期`}
+                    aria-label={t("{0} 日期", visibleMonth)}
                     aria-multiselectable="true"
                   >
                     <thead>
                       <tr>
-                        {["日", "一", "二", "三", "四", "五", "六"].map(
-                          (day) => (
-                            <th key={day} scope="col">
-                              {day}
-                            </th>
-                          ),
-                        )}
+                        {[
+                          t("日"),
+                          t("一"),
+                          t("二"),
+                          t("三"),
+                          t("四"),
+                          t("五"),
+                          t("六"),
+                        ].map((day) => (
+                          <th key={day} scope="col">
+                            {day}
+                          </th>
+                        ))}
                       </tr>
                     </thead>
                     <tbody>
@@ -451,14 +474,18 @@ export function DateRangePicker({
             <div className={styles.footer}>
               <span role="status">
                 {selection === "end"
-                  ? "请选择结束日期"
+                  ? t("请选择结束日期")
                   : selection === "complete" && complete
-                    ? `已选 ${rangeDays(draft.start, draft.end)} 天`
-                    : "请选择开始日期"}
+                    ? t(
+                        "已选 {0} 天",
+                        String(rangeDays(draft.start, draft.end)),
+                      )
+                    : t("请选择开始日期")}
               </span>
               <div className={styles.actions}>
                 <button type="button" onClick={() => close()}>
-                  取消
+                  {" "}
+                  {t("取消")}{" "}
                 </button>
                 <button
                   type="button"
@@ -466,7 +493,8 @@ export function DateRangePicker({
                   disabled={!complete}
                   onClick={apply}
                 >
-                  确定
+                  {" "}
+                  {t("确定")}{" "}
                 </button>
               </div>
             </div>

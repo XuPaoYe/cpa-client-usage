@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 // Adapted from CPAMC NotificationContainer (MIT). The plugin supplies its own notices.
 import {
   useCallback,
@@ -107,7 +108,7 @@ function NotificationCard({
         <IconCheckCircle2 size={18} />
       </span>
       <div className={styles.message} role="status" aria-atomic="true">
-        <span className={styles.srOnly}>成功: </span>
+        <span className={styles.srOnly}>{t("成功:")} </span>
         {message}
       </div>
       <button
@@ -115,7 +116,7 @@ function NotificationCard({
         className={styles.closeButton}
         onClick={(event) => dismiss(event.detail === 0)}
         disabled={isExiting}
-        aria-label="关闭"
+        aria-label={t("关闭")}
       >
         <IconX size={16} />
       </button>
@@ -164,7 +165,7 @@ export function NotificationContainer({
   return (
     <section
       className={styles.container}
-      aria-label="通知"
+      aria-label={t("通知")}
       onFocusCapture={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) {
           returnFocusRef.current =

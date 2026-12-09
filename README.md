@@ -41,7 +41,7 @@ plugins:
 
 On Windows, keep the database in a directory whose permissions restrict access to the CPA service account and administrators. The database and its companion files inherit that directory’s access rules.
 
-Restart CPA and open **用量统计** in the management center's plugin section. The dashboard currently uses Chinese labels.
+Restart CPA and open **用量统计** in the management center's plugin section. The dashboard follows the management center language (Simplified Chinese, English or Russian), then the browser language, and defaults to Simplified Chinese. The sidebar entry comes from static plugin metadata and remains **用量统计**.
 
 The stable plugin is listed in the official store as **CPA Client Usage**. An optional alternate registry is:
 

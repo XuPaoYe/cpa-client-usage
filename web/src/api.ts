@@ -1,3 +1,4 @@
+import { t, locale, serverMessage } from "./i18n";
 import { readSavedPanelLogin } from "./panelSession";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
@@ -137,9 +138,9 @@ function requirePanelSession(key: string) {
   if (!key || !session || session.key !== key) {
     // The host changes routes while the outgoing iframe is still visible.
     if (key && hasExitingPanelSession(key))
-      throw new DOMException("已离开用量统计页面", "AbortError");
+      throw new DOMException(t("已离开用量统计页面"), "AbortError");
     throw new APIError(
-      "请返回 CPA 登录；同源自动连接需要在 CPA 登录时勾选记住密码",
+      t("请返回 CPA 登录；同源自动连接需要在 CPA 登录时勾选记住密码"),
       401,
     );
   }
@@ -184,7 +185,7 @@ export function resetBridge() {
   bridge = false;
   for (const p of waiting.values()) {
     p.cleanup();
-    p.reject(new Error("面板连接已改变"));
+    p.reject(new Error(t("面板连接已改变")));
   }
   waiting.clear();
 }
@@ -222,7 +223,13 @@ export function initBridge(
     waiting.delete(msg.id);
     p.cleanup();
     if (msg.ok) p.resolve(msg.body);
-    else p.reject(new APIError(msg.error || "面板请求失败", msg.status || 500));
+    else
+      p.reject(
+        new APIError(
+          serverMessage(msg.error || t("面板请求失败")),
+          msg.status || 500,
+        ),
+      );
   };
   window.addEventListener("message", listener);
   if (window.parent !== window)
@@ -255,7 +262,7 @@ export function bridgeRequest<T>(
     const timer = setTimeout(() => {
       waiting.delete(id);
       cleanup();
-      reject(new Error("面板请求超时，请刷新页面"));
+      reject(new Error(t("面板请求超时，请刷新页面")));
     }, 15000);
     const cleanup = () => {
       clearTimeout(timer);
@@ -310,11 +317,11 @@ async function directRequest<T>(
     cache: "no-store",
   });
   if (!response.ok) {
-    let error = "查询失败，请稍后重试";
+    let error = t("查询失败，请稍后重试");
     try {
-      error = (await response.json()).error || error;
+      error = serverMessage((await response.json()).error || error);
     } catch {}
-    if (response.status === 401) error = "管理密钥无效或登录已失效";
+    if (response.status === 401) error = t("管理密钥无效或登录已失效");
     throw new APIError(error, response.status);
   }
   const value = (await response.json()) as T;
@@ -327,7 +334,7 @@ export function query(f: Filters) {
   ).toString();
 }
 export function number(n: number) {
-  return new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 0 }).format(n);
+  return new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(n);
 }
 export function compact(n: number) {
   if (n >= 1e9) return (n / 1e9).toFixed(2) + "B";
@@ -401,12 +408,12 @@ async function syncPanelKeys(
   );
   if (!response.ok)
     throw new APIError(
-      "无法读取 v8 客户端 Key 配置，请核对 CPA 版本",
+      t("无法读取 v8 客户端 Key 配置，请核对 CPA 版本"),
       response.status,
     );
   const raw: unknown = await response.json();
   if (!Array.isArray(raw) || !raw.every((v) => typeof v === "string"))
-    throw new Error("客户端 Key 配置格式不受支持");
+    throw new Error(t("客户端 Key 配置格式不受支持"));
   const keys = raw.map((value) => {
     const hash = bytesToHex(
       sha256(
@@ -447,9 +454,9 @@ export async function downloadCSV(key: string, filters: Filters) {
       credentials: "omit",
     });
     if (!res.ok) {
-      let message = "导出失败";
+      let message = t("导出失败");
       try {
-        message = (await res.json()).error || message;
+        message = serverMessage((await res.json()).error || message);
       } catch {}
       throw new APIError(message, res.status);
     }
@@ -469,6 +476,6 @@ export async function downloadCSV(key: string, filters: Filters) {
 export async function clearStatistics(): Promise<{ deleted_records: number }> {
   const key = panelSessionKey();
   if (!key)
-    throw new APIError("清空统计需要官方同源面板中可读取的已保存登录", 403);
+    throw new APIError(t("清空统计需要官方同源面板中可读取的已保存登录"), 403);
   return request(key, "data/clear", "POST", { confirm: "clear-history" });
 }

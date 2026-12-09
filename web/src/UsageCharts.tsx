@@ -1,3 +1,4 @@
+import { t, locale, displayDay } from "./i18n";
 import { useId, useRef, useState } from "react";
 import { number, type Bucket, type Group } from "./api";
 import {
@@ -48,8 +49,12 @@ export function UsageTrend({
   const format =
     metric === "Total" ? (value: number) => formatTokens(value, unit) : number;
   const shortDate = (bucket: Bucket) =>
-    hourly ? bucket.at.slice(11, 16) : bucket.at.slice(5).replace("-", "/");
-  const fullDate = (bucket: Bucket) => bucket.at.replace("T", " ");
+    hourly ? bucket.at.slice(11, 16) : displayDay(bucket.at, true);
+  const fullDate = (bucket: Bucket) =>
+    locale === "zh-CN"
+      ? bucket.at.replace("T", " ")
+      : displayDay(bucket.at.slice(0, 10)) +
+        (hourly ? " " + bucket.at.slice(11, 16) : "");
   const tickIndices = Array.from(
     new Set(
       Array.from({ length: Math.min(5, buckets.length) }, (_, i) =>
@@ -68,13 +73,17 @@ export function UsageTrend({
       aria-labelledby={heading}
     >
       <div className="panel-heading">
-        <h2 id={heading}>用量趋势</h2>
-        <div className="periods chart-mode" role="group" aria-label="趋势指标">
+        <h2 id={heading}>{t("用量趋势")}</h2>
+        <div
+          className="periods chart-mode"
+          role="group"
+          aria-label={t("趋势指标")}
+        >
           {(
             [
-              ["Total", "Token"],
-              ["Calls", "记录"],
-              ["Failed", "失败"],
+              ["Total", t("Token")],
+              ["Calls", t("记录")],
+              ["Failed", t("失败")],
             ] as const
           ).map(([id, label]) => (
             <button
@@ -105,20 +114,22 @@ export function UsageTrend({
           <div className="trend-readout">
             <strong
               title={
-                selectedTotalMissing ? "未上报总量" : number(selected[metric])
+                selectedTotalMissing
+                  ? t("未上报总量")
+                  : number(selected[metric])
               }
             >
               {selectedTotalMissing ? "—" : format(selected[metric])}{" "}
-              <small>{metric === "Total" ? "Token" : "条"}</small>
+              <small>{metric === "Total" ? t("Token") : t("条")}</small>
             </strong>
             <span>
-              {activeIndex < 0 && peakValue > 0 ? "峰值 · " : ""}
+              {activeIndex < 0 && peakValue > 0 ? t("峰值 · ") : ""}
               {fullDate(selected)}
             </span>
           </div>
           <div
             className="trend-chart"
-            aria-label={hourly ? "每小时用量" : "每日用量"}
+            aria-label={hourly ? t("每小时用量") : t("每日用量")}
           >
             <div className="trend-axis" aria-hidden="true">
               {[4, 3, 2, 1, 0].map((tick) => {
@@ -151,7 +162,15 @@ export function UsageTrend({
                     }
                     key={bucket.at}
                     tabIndex={i === index ? 0 : -1}
-                    aria-label={`${fullDate(bucket)}，${allTotalsMissing(bucket.Calls, bucket.Total) ? "未上报总量" : number(bucket.Total) + " Token"}，${number(bucket.Calls)} 条记录，${number(bucket.Failed)} 条失败`}
+                    aria-label={t(
+                      "{0}，{1}，{2} 条记录，{3} 条失败",
+                      fullDate(bucket),
+                      allTotalsMissing(bucket.Calls, bucket.Total)
+                        ? t("未上报总量")
+                        : number(bucket.Total) + t(" Token"),
+                      number(bucket.Calls),
+                      number(bucket.Failed),
+                    )}
                     onMouseEnter={() => setActiveDate(bucket.at)}
                     onFocus={() => setActiveDate(bucket.at)}
                     onBlur={() => setActiveDate(null)}
@@ -192,7 +211,7 @@ export function UsageTrend({
         <>
           <div className="trend-readout" aria-hidden="true" />
           <div className="trend-chart">
-            <div className="chart-placeholder">暂无趋势数据</div>
+            <div className="chart-placeholder">{t("暂无趋势数据")}</div>
           </div>
         </>
       )}
@@ -251,8 +270,8 @@ export function ProviderShare({
   return (
     <section className="panel provider-panel" aria-labelledby={heading}>
       <div className="panel-heading">
-        <h2 id={heading}>提供商占比</h2>
-        <span className="chart-caption">按总 Token</span>
+        <h2 id={heading}>{t("提供商占比")}</h2>
+        <span className="chart-caption">{t("按总 Token")}</span>
       </div>
       <div
         className="share-ring"
@@ -267,10 +286,10 @@ export function ProviderShare({
           <div />
         ) : (
           <div>
-            <strong title={unknownTotal ? "未上报总量" : number(total)}>
+            <strong title={unknownTotal ? t("未上报总量") : number(total)}>
               {unknownTotal ? "—" : formatTokens(total, unit)}
             </strong>
-            <span>总 Token</span>
+            <span>{t("总 Token")}</span>
           </div>
         )}
       </div>
@@ -292,7 +311,7 @@ export function ProviderShare({
               <strong
                 title={
                   allTotalsMissing(group.calls, group.total)
-                    ? "未上报总量"
+                    ? t("未上报总量")
                     : number(group.total)
                 }
               >
@@ -309,7 +328,7 @@ export function ProviderShare({
           ))}
         </div>
       ) : (
-        <p className="share-empty">暂无提供商用量</p>
+        <p className="share-empty">{t("暂无提供商用量")}</p>
       )}
     </section>
   );

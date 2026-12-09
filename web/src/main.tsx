@@ -1,3 +1,4 @@
+import { t, locale, displayDay, serverMessage } from "./i18n";
 import React, {
   useCallback,
   useEffect,
@@ -54,18 +55,18 @@ import {
 } from "./UsageInsights";
 
 const names: Record<Dimension, string> = {
-  clients: "客户端 Key",
-  providers: "提供商",
-  models: "模型",
-  accounts: "上游账号",
+  clients: t("客户端 Key"),
+  providers: t("提供商"),
+  models: t("模型"),
+  accounts: t("上游账号"),
 };
 type UsageView = Dimension | "events";
 const usageTabs: { id: UsageView; label: string; short: string }[] = [
   { id: "clients", label: names.clients, short: "Key" },
-  { id: "providers", label: names.providers, short: "提供商" },
-  { id: "models", label: names.models, short: "模型" },
-  { id: "accounts", label: names.accounts, short: "账号" },
-  { id: "events", label: "每日汇总", short: "每日" },
+  { id: "providers", label: names.providers, short: t("提供商") },
+  { id: "models", label: names.models, short: t("模型") },
+  { id: "accounts", label: names.accounts, short: t("账号") },
+  { id: "events", label: t("每日汇总"), short: t("每日") },
 ];
 
 function UsageTabs({
@@ -77,7 +78,12 @@ function UsageTabs({
 }) {
   const tabs = useRef<HTMLDivElement>(null);
   return (
-    <div className="usage-tabs" role="tablist" aria-label="统计视图" ref={tabs}>
+    <div
+      className="usage-tabs"
+      role="tablist"
+      aria-label={t("统计视图")}
+      ref={tabs}
+    >
       {usageTabs.map(({ id, label, short }, index) => (
         <button
           type="button"
@@ -171,8 +177,8 @@ function Icon({ name, size = 18 }: { name: string; size?: number }) {
   );
 }
 function Empty({
-  title = "暂无用量记录",
-  text = "安装启用插件后，通过 CPA 发起模型调用，记录会出现在这里。",
+  title = t("暂无用量记录"),
+  text = t("安装启用插件后，通过 CPA 发起模型调用，记录会出现在这里。"),
 }: {
   title?: string;
   text?: string;
@@ -188,11 +194,13 @@ function Empty({
   );
 }
 function keyLabel(name: string, masked: string | undefined) {
-  return name === "未命名 Key" && masked ? masked : name;
+  return name === "未命名 Key"
+    ? (masked && serverMessage(masked)) || t("未命名 Key")
+    : name;
 }
 
 function formatLocalTime(value: string, timeZone: string) {
-  return new Date(value).toLocaleString("zh-CN", { timeZone, hour12: false });
+  return new Date(value).toLocaleString(locale, { timeZone, hour12: false });
 }
 
 const dimensionFilters = [
@@ -269,7 +277,10 @@ function DimensionFilter({
         ariaLabel={names[dimension]}
         value={value}
         onChange={onChange}
-        options={[{ value: "", label: "全部" + names[dimension] }, ...options]}
+        options={[
+          { value: "", label: locale === "zh-CN" ? t("全部") + names[dimension] : t("全部") },
+          ...options,
+        ]}
       />
     </div>
   );
@@ -368,7 +379,7 @@ function App() {
     setEventsLoading(false);
     setEventsError("");
     setHealth(null);
-    setSessionMessage("请返回 CPA 登录后，从插件菜单重新打开用量统计");
+    setSessionMessage(t("请返回 CPA 登录后，从插件菜单重新打开用量统计"));
     setEditing(null);
     setExpanded(null);
     setNotifications([]);
@@ -403,7 +414,9 @@ function App() {
       logout();
       if (!next) {
         setSessionMessage(
-          "当前 CPA 登录未保存或不可读取。请使用同源管理面板，并在 CPA 登录时勾选记住密码。",
+          t(
+            "当前 CPA 登录未保存或不可读取。请使用同源管理面板，并在 CPA 登录时勾选记住密码。",
+          ),
         );
         return;
       }
@@ -446,7 +459,7 @@ function App() {
             transient || (error instanceof APIError && error.status === 429),
           );
           setSessionMessage(
-            error instanceof Error ? error.message : "无法连接 CPA",
+            error instanceof Error ? error.message : t("无法连接 CPA"),
           );
           if (transient && attempt < 3) {
             retryTimer = setTimeout(
@@ -539,7 +552,7 @@ function App() {
   useEffect(() => {
     if (!connected) return;
     if (!validDates) {
-      setError("请选择有效的日期范围");
+      setError(t("请选择有效的日期范围"));
       setLoading(false);
       return;
     }
@@ -640,10 +653,10 @@ function App() {
       setExpanded(null);
       setPage(0);
       setClearOpen(false);
-      showSuccess(`已清空 ${number(result.deleted_records)} 条用量记录`);
+      showSuccess(t("已清空 {0} 条用量记录", number(result.deleted_records)));
     } catch (error) {
       setClearError(
-        error instanceof Error ? error.message : "清空失败，请稍后重试",
+        error instanceof Error ? error.message : t("清空失败，请稍后重试"),
       );
       if (error instanceof APIError && error.status === 401) logout();
     } finally {
@@ -698,10 +711,10 @@ function App() {
   const totalCaption = initialLoading
     ? ""
     : totalMissing
-      ? "当前记录均未上报有效总量"
+      ? t("当前记录均未上报有效总量")
       : totals && totalFormatted !== totalExact
-        ? totalExact + " Token"
-        : "CPA 上报总量";
+        ? totalExact + t(" Token")
+        : t("CPA 上报总量");
   const groups =
     view === "events"
       ? []
@@ -735,7 +748,7 @@ function App() {
           <div className="brand-mark">
             <Icon name="chart" size={28} />
           </div>
-          <h1>用量统计</h1>
+          <h1>{t("用量统计")}</h1>
           <p role="status">{sessionMessage}</p>
           {canRetrySession && (
             <button
@@ -743,11 +756,13 @@ function App() {
               className="primary"
               onClick={() => setSessionAttempt((n) => n + 1)}
             >
-              重新连接
+              {" "}
+              {t("重新连接")}{" "}
             </button>
           )}
           <p className="fineprint">
-            使用 CPA 官方登录，无需设置或输入插件密码。
+            {" "}
+            {t("使用 CPA 官方登录，无需设置或输入插件密码。")}{" "}
           </p>
         </div>
       </main>
@@ -755,7 +770,7 @@ function App() {
   return (
     <main className="page">
       <header className="page-header">
-        <h1>用量统计</h1>
+        <h1>{t("用量统计")}</h1>
         {narrowed && (
           <button
             type="button"
@@ -772,18 +787,19 @@ function App() {
               })
             }
           >
-            清除筛选
+            {" "}
+            {t("清除筛选")}{" "}
           </button>
         )}
       </header>
-      <section className="filters-panel" aria-label="统计筛选">
+      <section className="filters-panel" aria-label={t("统计筛选")}>
         <div className="date-row">
-          <div className="periods" role="group" aria-label="快捷日期范围">
+          <div className="periods" role="group" aria-label={t("快捷日期范围")}>
             {(
               [
-                [1, "今天"],
-                [7, "近 7 天"],
-                [30, "近 30 天"],
+                [1, t("今天")],
+                [7, t("近 7 天")],
+                [30, t("近 30 天")],
               ] as const
             ).map(([days, label]) => (
               <button
@@ -819,9 +835,9 @@ function App() {
             />
           ))}
           <div className="filter-field">
-            <span>记录结果</span>
+            <span>{t("记录结果")}</span>
             <Select
-              ariaLabel="记录结果"
+              ariaLabel={t("记录结果")}
               value={filters.failure_bucket || filters.status}
               onChange={(value) => {
                 const isFailureBucket = Object.hasOwn(failureLabels, value);
@@ -832,26 +848,26 @@ function App() {
                 setSearch("");
               }}
               options={[
-                { value: "", label: "全部结果" },
-                { value: "success", label: "成功" },
-                { value: "failed", label: "失败" },
+                { value: "", label: t("全部结果") },
+                { value: "success", label: t("成功") },
+                { value: "failed", label: t("失败") },
                 ...Object.entries(failureLabels).map(([value, label]) => ({
                   value,
-                  label: "失败 · " + label,
+                  label: t("失败 · ") + label,
                 })),
               ]}
             />
           </div>
           <div className="filter-field">
-            <span>记录类型</span>
+            <span>{t("记录类型")}</span>
             <Select
-              ariaLabel="记录类型"
+              ariaLabel={t("记录类型")}
               value={filters.kind}
               onChange={(value) => update("kind", value)}
               options={[
-                { value: "generate", label: "生成记录" },
-                { value: "count", label: "非生成记录" },
-                { value: "all", label: "全部类型" },
+                { value: "generate", label: t("生成记录") },
+                { value: "count", label: t("非生成记录") },
+                { value: "all", label: t("全部类型") },
               ]}
             />
           </div>
@@ -860,67 +876,70 @@ function App() {
       {error && (
         <div className="error-banner" role="alert">
           {error}
-          {report ? "。当前显示上次统计结果。" : ""}
-          <button onClick={() => setRefresh((v) => v + 1)}>重试</button>
+          {report ? t("。当前显示上次统计结果。") : ""}
+          <button onClick={() => setRefresh((v) => v + 1)}>{t("重试")}</button>
         </div>
       )}
       {health && health.ingest_errors_since_start > 0 && (
         <div className="error-banner" role="alert">
-          本次运行有 {health.ingest_errors_since_start}{" "}
-          条记录未成功提交，当前统计可能不完整。请检查数据目录、磁盘空间与 CPA
-          日志。
+          {" "}
+          {t("本次运行有")} {health.ingest_errors_since_start}{" "}
+          {t(
+            "条记录未成功提交，当前统计可能不完整。请检查数据目录、磁盘空间与 CPA 日志。",
+          )}{" "}
         </div>
       )}
       {health && (health.retention_errors_since_start ?? 0) > 0 && (
         <div className="error-banner" role="alert">
-          历史清理未能完成，请检查数据目录、磁盘空间与 CPA 日志。
+          {" "}
+          {t("历史清理未能完成，请检查数据目录、磁盘空间与 CPA 日志。")}{" "}
         </div>
       )}
       <div className="data-area">
         <div className="token-unit">
-          <span id="token-unit-label">Token 单位</span>
+          <span id="token-unit-label">{t("Token 单位")}</span>
           <Select
-            ariaLabel="Token 显示单位"
+            ariaLabel={t("Token 显示单位")}
             ariaLabelledBy="token-unit-label"
             value={unit}
             onChange={(value) => setUnit(value as TokenUnit)}
             options={[
-              { value: "auto", label: "自动（M / 亿）" },
-              { value: "million", label: "M（百万）" },
-              { value: "yi", label: "亿（1 亿）" },
-              { value: "full", label: "完整数值" },
+              { value: "auto", label: t("自动（M / 亿）") },
+              { value: "million", label: t("M（百万）") },
+              ...(locale === "zh-CN" ? [{ value: "yi", label: t("亿（1 亿）") }] : []),
+              { value: "full", label: t("完整数值") },
             ]}
           />
         </div>
         <section
           className="kpis"
-          aria-label="用量概览"
+          aria-label={t("用量概览")}
           aria-busy={initialLoading || loading}
         >
           {[
-            ["总 Token", totalFormatted, totalCaption],
+            [t("总 Token"), totalFormatted, totalCaption],
             [
-              "用量记录",
+              t("用量记录"),
               totals ? number(totals.calls) : "—",
-              "含重试与附加模型用量",
+              t("含重试与附加模型用量"),
             ],
             [
-              "记录成功率",
+              t("记录成功率"),
               totals
                 ? formatPercent(totals.calls - totals.failures, totals.calls)
                 : "—",
               totals?.calls
-                ? number(totals.failures) + " 条失败"
+                ? number(totals.failures) + t(" 条失败")
                 : initialLoading
                   ? ""
-                  : "暂无记录",
+                  : t("暂无记录"),
             ],
             [
-              "平均耗时",
+              t("平均耗时"),
               totals?.avg_latency_ms != null
                 ? formatLatency(totals.avg_latency_ms)
                 : "—",
-              "已上报耗时的记录",
+              t("已上报耗时的记录"),
             ],
           ].map(([label, value, sub]) => (
             <article className="kpi" key={label}>
@@ -972,7 +991,7 @@ function App() {
         />
         <section className="panel details">
           <div className="details-top">
-            <h2>用量统计</h2>
+            <h2>{t("用量统计")}</h2>
             <div className="details-controls">
               <UsageTabs
                 view={view}
@@ -983,55 +1002,59 @@ function App() {
                   setSearch("");
                 }}
               />
-              <div className="table-actions" role="group" aria-label="统计操作">
+              <div
+                className="table-actions"
+                role="group"
+                aria-label={t("统计操作")}
+              >
                 {view === "clients" && (
                   <button
                     type="button"
-                    aria-label="同步 Key 和备注"
-                    title="同步 Key 和备注"
+                    aria-label={t("同步 Key 和备注")}
+                    title={t("同步 Key 和备注")}
                     disabled={busy || !connected}
                     onClick={() =>
-                      action(() => syncKeys(key), "客户端 Key 和备注已同步")
+                      action(() => syncKeys(key), t("客户端 Key 和备注已同步"))
                     }
                   >
                     <Icon name="key" size={15} />
-                    <span>同步 Key</span>
+                    <span>{t("同步 Key")}</span>
                   </button>
                 )}
                 {view === "accounts" && (
                   <button
                     type="button"
-                    aria-label="同步账号名"
-                    title="同步账号名"
+                    aria-label={t("同步账号名")}
+                    title={t("同步账号名")}
                     disabled={busy || !connected}
                     onClick={() =>
                       action(
                         () => request(key, "accounts/sync", "POST"),
-                        "账号名称已同步",
+                        t("账号名称已同步"),
                       )
                     }
                   >
                     <Icon name="account" size={15} />
-                    <span>同步账号</span>
+                    <span>{t("同步账号")}</span>
                   </button>
                 )}
                 <button
                   type="button"
-                  aria-label="导出 CSV"
-                  title="导出 CSV"
+                  aria-label={t("导出 CSV")}
+                  title={t("导出 CSV")}
                   disabled={
                     busy || loading || !report || staleReport || !validDates
                   }
                   onClick={() =>
                     action(
                       () => downloadCSV(key, filters),
-                      "每日汇总已导出",
+                      t("每日汇总已导出"),
                       false,
                     )
                   }
                 >
                   <Icon name="download" size={15} />
-                  <span>导出 CSV</span>
+                  <span>{t("导出 CSV")}</span>
                 </button>
                 <button
                   type="button"
@@ -1043,7 +1066,7 @@ function App() {
                   }}
                 >
                   <Icon name="trash" size={15} />
-                  <span>清空统计</span>
+                  <span>{t("清空统计")}</span>
                 </button>
               </div>
             </div>
@@ -1061,7 +1084,7 @@ function App() {
               <div
                 className="rank-skeletons"
                 role="status"
-                aria-label="正在加载统计"
+                aria-label={t("正在加载统计")}
               >
                 {[0, 1, 2].map((row) => (
                   <div
@@ -1075,12 +1098,13 @@ function App() {
               <>
                 <div className="table-toolbar">
                   <span>
-                    {number(groups.length)} 个{names[view]}
+                    {number(groups.length)} {t("个")}
+                    {names[view]}
                   </span>
                   <input
-                    aria-label="搜索当前列表"
+                    aria-label={t("搜索当前列表")}
                     placeholder={
-                      view === "clients" ? "搜索名称或 Key…" : "搜索名称…"
+                      view === "clients" ? t("搜索名称或 Key…") : t("搜索名称…")
                     }
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
@@ -1090,13 +1114,13 @@ function App() {
                   <div
                     className="rank-list"
                     tabIndex={0}
-                    aria-label={names[view] + "排行"}
+                    aria-label={names[view] + t("排行")}
                   >
                     <div className="rank-head">
                       <span>#</span>
                       <span>{names[view]}</span>
-                      <span>总 Token</span>
-                      <span>记录数</span>
+                      <span>{t("总 Token")}</span>
+                      <span>{t("记录数")}</span>
                       <span />
                     </div>
                     {groups.map(({ group: g, rank }) => {
@@ -1130,8 +1154,8 @@ function App() {
                               <strong
                                 title={
                                   allTotalsMissing(g.calls, g.total)
-                                    ? "未上报总量"
-                                    : number(g.total) + " Token"
+                                    ? t("未上报总量")
+                                    : number(g.total) + t(" Token")
                                 }
                               >
                                 {allTotalsMissing(g.calls, g.total)
@@ -1148,7 +1172,7 @@ function App() {
                               </span>
                             </span>
                             <span className="rank-calls">
-                              {number(g.calls)} 条
+                              {number(g.calls)} {t("条")}{" "}
                             </span>
                             <span className="rank-chevron">
                               <Icon name="arrow" size={15} />
@@ -1161,38 +1185,41 @@ function App() {
                           >
                             <div className="detail-metrics">
                               <DetailMetrics
-                                title="Token 明细"
+                                title={t("Token 明细")}
                                 items={[
-                                  ["输入", tokens(g.input)],
-                                  ["输出", tokens(g.output)],
-                                  ["推理", tokens(g.reasoning)],
+                                  [t("输入"), tokens(g.input)],
+                                  [t("输出"), tokens(g.output)],
+                                  [t("推理"), tokens(g.reasoning)],
                                   [
-                                    "缓存读取",
+                                    t("缓存读取"),
                                     g.uncertain_cache_read > 0
-                                      ? "待核对"
+                                      ? t("待核对")
                                       : tokens(g.cache_read),
                                   ],
-                                  ["缓存创建", tokens(g.cache_write)],
+                                  [t("缓存创建"), tokens(g.cache_write)],
                                 ]}
                               />
                               <DetailMetrics
-                                title="调用情况"
+                                title={t("调用情况")}
                                 items={[
-                                  ["失败记录", number(g.failures) + " 条"],
                                   [
-                                    "平均耗时",
+                                    t("失败记录"),
+                                    number(g.failures) + t(" 条"),
+                                  ],
+                                  [
+                                    t("平均耗时"),
                                     g.avg_latency_ms != null
                                       ? formatLatency(g.avg_latency_ms)
                                       : "—",
                                   ],
                                   [
-                                    "流式平均首字延迟",
+                                    t("流式平均首字延迟"),
                                     g.avg_ttft_ms == null
                                       ? "—"
                                       : formatLatency(g.avg_ttft_ms),
                                   ],
                                   [
-                                    "最近记录",
+                                    t("最近记录"),
                                     g.last_used
                                       ? formatLocalTime(
                                           g.last_used,
@@ -1225,9 +1252,9 @@ function App() {
                                   <span className="muted">
                                     {g.native
                                       ? g.configured
-                                        ? "已同步配置"
-                                        : "待核对配置"
-                                      : "其他认证"}
+                                        ? t("已同步配置")
+                                        : t("待核对配置")
+                                      : t("其他认证")}
                                   </span>
                                   <button
                                     onClick={() => {
@@ -1237,12 +1264,15 @@ function App() {
                                       setEditing(g);
                                     }}
                                   >
-                                    <Icon name="edit" size={14} /> 修改备注
+                                    <Icon name="edit" size={14} />{" "}
+                                    {t("修改备注")}{" "}
                                   </button>
                                 </>
                               )}
                               <button onClick={() => drill(g)}>
-                                查看每日汇总 <Icon name="arrow" size={14} />
+                                {" "}
+                                {t("查看每日汇总")}{" "}
+                                <Icon name="arrow" size={14} />
                               </button>
                             </div>
                           </div>
@@ -1252,11 +1282,15 @@ function App() {
                   </div>
                 ) : (
                   <Empty
-                    title={search ? "没有匹配的条目" : "当前筛选下暂无用量"}
+                    title={
+                      search ? t("没有匹配的条目") : t("当前筛选下暂无用量")
+                    }
                     text={
                       view === "clients"
-                        ? "可先同步客户端 Key 与备注，再通过 CPA 发起模型调用。"
-                        : "调整筛选条件或等待新的用量记录。"
+                        ? t(
+                            "可先同步客户端 Key 与备注，再通过 CPA 发起模型调用。",
+                          )
+                        : t("调整筛选条件或等待新的用量记录。")
                     }
                   />
                 )}
@@ -1269,25 +1303,29 @@ function App() {
                       className="table-scroll"
                       ref={eventScroll}
                       tabIndex={0}
-                      aria-label="每日用量汇总"
+                      aria-label={t("每日用量汇总")}
                     >
                       <table>
                         <thead>
                           <tr>
-                            <th>日期</th>
-                            <th>客户端 Key</th>
-                            <th>提供商 / 模型</th>
-                            <th>账号</th>
-                            <th>总 Token</th>
-                            <th>输入 / 输出</th>
-                            <th>平均耗时</th>
-                            <th>记录 / 失败</th>
+                            <th>{t("日期")}</th>
+                            <th>{t("客户端 Key")}</th>
+                            <th>{t("提供商 / 模型")}</th>
+                            <th>{t("账号")}</th>
+                            <th>{t("总 Token")}</th>
+                            <th>{t("输入 / 输出")}</th>
+                            <th>{t("平均耗时")}</th>
+                            <th>{t("记录 / 失败")}</th>
                           </tr>
                         </thead>
                         <tbody>
                           {events.items.map((row, index) => (
                             <tr key={index}>
-                              <td className="mono">{row.day}</td>
+                              <td className="mono">
+                                {locale === "zh-CN"
+                                  ? row.day
+                                  : displayDay(row.day)}
+                              </td>
                               <td>
                                 <strong>
                                   {keyLabel(row.client, row.masked)}
@@ -1306,12 +1344,12 @@ function App() {
                                 className="strong"
                                 title={
                                   allTotalsMissing(row.calls, row.total)
-                                    ? "未上报总量"
-                                    : number(row.total) + " Token"
+                                    ? t("未上报总量")
+                                    : number(row.total) + t(" Token")
                                 }
                               >
                                 {allTotalsMissing(row.calls, row.total)
-                                  ? "未上报总量"
+                                  ? t("未上报总量")
                                   : tokens(row.total)}
                               </td>
                               <td>
@@ -1335,8 +1373,8 @@ function App() {
                   <div className="events-placeholder">
                     {events && !eventsError && !staleEvents && (
                       <Empty
-                        title="当前筛选下暂无记录"
-                        text="试试其他日期或筛选条件。"
+                        title={t("当前筛选下暂无记录")}
+                        text={t("试试其他日期或筛选条件。")}
                       />
                     )}
                   </div>
@@ -1344,22 +1382,25 @@ function App() {
                 <div className="pagination">
                   <span role="status">
                     {eventsError ? (
-                      eventsError + (events ? "。当前显示上次汇总。" : "")
+                      eventsError + (events ? t("。当前显示上次汇总。") : "")
                     ) : !validDates ? (
-                      "请选择有效的日期范围"
+                      t("请选择有效的日期范围")
                     ) : events ? (
                       <>
-                        共 {number(events.total)} 行汇总 · 第{" "}
+                        {" "}
+                        {t("共")} {number(events.total)} {t("行汇总 · 第")}{" "}
                         {displayedPage + 1} /{" "}
-                        {Math.max(1, Math.ceil(events.total / events.limit))} 页
+                        {Math.max(1, Math.ceil(events.total / events.limit))}{" "}
+                        {t("页")}{" "}
                       </>
                     ) : (
-                      "正在读取每日汇总…"
+                      t("正在读取每日汇总…")
                     )}
                   </span>
                   {eventsError && (
                     <button onClick={() => setRefresh((v) => v + 1)}>
-                      重试
+                      {" "}
+                      {t("重试")}{" "}
                     </button>
                   )}
                   {events && events.total > 0 && (
@@ -1368,7 +1409,8 @@ function App() {
                         disabled={!canPageEvents || displayedPage === 0}
                         onClick={() => setPage(displayedPage - 1)}
                       >
-                        上一页
+                        {" "}
+                        {t("上一页")}{" "}
                       </button>
                       <button
                         disabled={
@@ -1377,7 +1419,8 @@ function App() {
                         }
                         onClick={() => setPage(displayedPage + 1)}
                       >
-                        下一页
+                        {" "}
+                        {t("下一页")}{" "}
                       </button>
                     </>
                   )}
@@ -1388,25 +1431,26 @@ function App() {
         </section>
       </div>
       <section className="reading-note" aria-labelledby="reading-note-title">
-        <strong id="reading-note-title">统计口径</strong>
+        <strong id="reading-note-title">{t("统计口径")}</strong>
         <p>
-          按用量记录统计，包含重试、账号切换与附加模型用量，不等同于客户端请求数。
-          总 Token 以 CPA
-          上报值为准，缓存和推理可能已计入输入或输出，请勿重复相加。
-          按日期、客户端
-          Key、提供商、模型及账号保存汇总。仅统计本插件启用后在当前 CPA
-          成功入库的用量，不代表账号全部消耗或剩余额度。
+          {" "}
+          {t(
+            "按用量记录统计，包含重试、账号切换与附加模型用量，不等同于客户端请求数。 总 Token 以 CPA 上报值为准，缓存和推理可能已计入输入或输出，请勿重复相加。 按日期、客户端 Key、提供商、模型及账号保存汇总。仅统计本插件启用后在当前 CPA 成功入库的用量，不代表账号全部消耗或剩余额度。",
+          )}{" "}
         </p>
         {filters.kind !== "generate" && (
           <p>
-            非生成记录按 CPA 上报收录，可能包含计数或凭证异常。CPA
-            未上报的操作不会出现在这里。
+            {" "}
+            {t(
+              "非生成记录按 CPA 上报收录，可能包含计数或凭证异常。CPA 未上报的操作不会出现在这里。",
+            )}{" "}
           </p>
         )}
         {(health?.retention_days ?? 0) > 0 && (
           <p>
-            保留今天和此前 {health?.retention_days}{" "}
-            天的汇总，定期清理更早的统计。
+            {" "}
+            {t("保留今天和此前")} {health?.retention_days}{" "}
+            {t("天的汇总，定期清理更早的统计。")}{" "}
           </p>
         )}
       </section>
@@ -1424,10 +1468,10 @@ function App() {
         }}
       >
         <div className="panel-heading">
-          <h2 id="clear-history-title">清空统计数据</h2>
+          <h2 id="clear-history-title">{t("清空统计数据")}</h2>
           <button
             type="button"
-            aria-label="关闭清空确认"
+            aria-label={t("关闭清空确认")}
             disabled={busy}
             onClick={() => setClearOpen(false)}
           >
@@ -1435,10 +1479,14 @@ function App() {
           </button>
         </div>
         <p>
-          将清空所有日期的用量汇总，包括当前筛选范围之外的数据。Key
-          备注和配置会保留。
+          {" "}
+          {t(
+            "将清空所有日期的用量汇总，包括当前筛选范围之外的数据。Key 备注和配置会保留。",
+          )}{" "}
         </p>
-        <p className="fineprint">此操作无法撤销，清空后从新的用量开始统计。</p>
+        <p className="fineprint">
+          {t("此操作无法撤销，清空后从新的用量开始统计。")}
+        </p>
         {clearError && (
           <p className="error-text" role="alert">
             {clearError}
@@ -1450,7 +1498,8 @@ function App() {
             disabled={busy}
             onClick={() => setClearOpen(false)}
           >
-            取消
+            {" "}
+            {t("取消")}{" "}
           </button>
           <button
             type="button"
@@ -1458,7 +1507,7 @@ function App() {
             disabled={busy}
             onClick={() => void clearHistory()}
           >
-            {busy ? "正在清空…" : "清空全部统计"}
+            {busy ? t("正在清空…") : t("清空全部统计")}
           </button>
         </div>
       </dialog>
@@ -1477,34 +1526,35 @@ function App() {
                   name: newName,
                 });
                 setEditing(null);
-              }, "备注已保存");
+              }, t("备注已保存"));
           }}
         >
           <div className="panel-heading">
-            <h2>客户端 Key 备注</h2>
+            <h2>{t("客户端 Key 备注")}</h2>
             <button
               type="button"
-              aria-label="关闭"
+              aria-label={t("关闭")}
               onClick={() => setEditing(null)}
             >
               <Icon name="close" />
             </button>
           </div>
           <p className="muted mono">{editing?.masked}</p>
-          <label htmlFor="key-name">备注名</label>
+          <label htmlFor="key-name">{t("备注名")}</label>
           <input
             id="key-name"
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
             maxLength={80}
             autoFocus
-            placeholder="例如：OpenCode、工作电脑"
+            placeholder={t("例如：OpenCode、工作电脑")}
           />
           <p className="fineprint">
-            保存在插件数据库中，改名不会影响历史用量。
+            {" "}
+            {t("保存在插件数据库中，改名不会影响历史用量。")}{" "}
           </p>
           <button className="primary" disabled={busy}>
-            {busy ? "正在保存…" : "保存备注"}
+            {busy ? t("正在保存…") : t("保存备注")}
           </button>
         </form>
       </dialog>
