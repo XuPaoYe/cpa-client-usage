@@ -101,7 +101,7 @@ func TestV1MigrationPreservesLedgerAndMarksAmbiguousCache(t *testing.T) {
 	r.Detail = Detail{InputTokens: 100, OutputTokens: 50, CachedTokens: 40, CacheCreationTokens: 40, TotalTokens: 190}
 	ingest(t, s, r)
 	id := s.ClientID(r.APIKey, "", true)
-	if err = s.Rename(id, "preserved remark"); err != nil {
+	if _, err = s.FillKeyNames([]KeyInput{{Key: r.APIKey, Name: "preserved remark"}}); err != nil {
 		t.Fatal(err)
 	}
 	if err = s.Close(); err != nil {

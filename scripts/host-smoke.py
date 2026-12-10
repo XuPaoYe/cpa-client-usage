@@ -129,7 +129,7 @@ plugins:
             except OSError:pass
             time.sleep(.1)
         else:raise RuntimeError('plugin did not become ready')
-        for endpoint,body in [('health',None),('report',None),('events',None),('export',None),('report?section=quality',None),('keys/sync',{}),('keys/names/fill',{}),('keys/rename',{}),('accounts/sync',{}),('data/clear',{'confirm':'clear-history'})]:
+        for endpoint,body in [('health',None),('report',None),('events',None),('export',None),('report?section=quality',None),('keys/sync',{}),('keys/names/fill',{}),('accounts/sync',{}),('data/clear',{'confirm':'clear-history'})]:
             for credential in ('', 'synthetic-invalid-management', keys[0]):
                 assert http('/v0/management/plugins/client-usage/'+endpoint,body,token=credential)[0]==401, endpoint
                 # CPA bans consecutive authentication failures; a valid health check resets the test IP.

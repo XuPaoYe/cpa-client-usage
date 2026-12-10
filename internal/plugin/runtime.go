@@ -168,7 +168,7 @@ func (r *Runtime) dispatch(method string, raw []byte) (any, error) {
 		for _, p := range []string{"health", "report", "events", "export"} {
 			routes = append(routes, map[string]string{"Method": "GET", "Path": base + "/" + p})
 		}
-		for _, p := range []string{"keys/sync", "keys/names/fill", "keys/rename", "accounts/sync", "data/clear"} {
+		for _, p := range []string{"keys/sync", "keys/names/fill", "accounts/sync", "data/clear"} {
 			routes = append(routes, map[string]string{"Method": "POST", "Path": base + "/" + p})
 		}
 		return map[string]any{"routes": routes, "resources": []any{map[string]string{"Path": resource + "/dashboard", "Menu": "用量统计", "Description": "按客户端 Key、供应商、模型和账号查看 Token 与用量记录"}}}, nil
@@ -256,15 +256,6 @@ func (r *Runtime) Handle(req Request) Response {
 			}
 			if err := r.store.SyncKeys(p.Keys); err != nil {
 				return errorResponse(400, "could not sync keys")
-			}
-			return jsonResponse(200, map[string]bool{"ok": true})
-		case "keys/rename":
-			var p struct{ ID, Name string }
-			if err := json.Unmarshal(req.Body, &p); err != nil {
-				return errorResponse(400, "invalid name")
-			}
-			if err := r.store.Rename(p.ID, p.Name); err != nil {
-				return errorResponse(400, "could not rename client")
 			}
 			return jsonResponse(200, map[string]bool{"ok": true})
 		case "accounts/sync":

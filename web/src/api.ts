@@ -362,7 +362,7 @@ function decodePanelNames(raw: string): unknown {
   for (let i = 0; i < bytes.length; i++) bytes[i] ^= salt[i % salt.length];
   return JSON.parse(new TextDecoder().decode(bytes));
 }
-export async function syncKeys(key: string) {
+export async function refreshKeyNames(key: string) {
   if (bridge) return bridgeRequest("keys/sync", "POST", { from_panel: true });
   return syncPanelKeys(key, false);
 }

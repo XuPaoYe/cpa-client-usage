@@ -77,6 +77,9 @@ func TestPublicResourceIsOnlyStaticShell(t *testing.T) {
 
 func TestManagementWireBodyAndValidation(t *testing.T) {
 	r := testRuntime(t)
+	if got := r.Handle(Request{Method: "POST", Path: "/v0/management/plugins/client-usage/keys/rename"}); got.StatusCode != 404 {
+		t.Fatalf("removed local rename endpoint returned %d", got.StatusCode)
+	}
 	payload, _ := json.Marshal(Request{Method: "POST", Path: "/v0/management/plugins/client-usage/keys/sync", Body: []byte(`{"keys":[{"key":"sk-actual-private","name":"超超"}]}`)})
 	env := decode(t, r.Call("management.handle", payload))
 	if env["ok"] != true {

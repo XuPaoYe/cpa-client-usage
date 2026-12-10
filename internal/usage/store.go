@@ -449,23 +449,6 @@ func (s *Store) syncKeys(keys []KeyInput, fillOnly bool) (bool, error) {
 	return changed, tx.Commit()
 }
 
-func (s *Store) Rename(id, name string) error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if len([]rune(name)) > 80 {
-		return errors.New("name is too long")
-	}
-	res, err := s.db.Exec("UPDATE clients SET name=? WHERE id=?", clean(name, 80), id)
-	if err != nil {
-		return err
-	}
-	n, _ := res.RowsAffected()
-	if n == 0 {
-		return errors.New("unknown client")
-	}
-	return nil
-}
-
 func (s *Store) Health() map[string]any {
 	return map[string]any{
 		"version": "0.1.27", "opened_at": s.opened.Format(time.RFC3339),

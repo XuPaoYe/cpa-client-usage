@@ -8,7 +8,7 @@ Per-client API key usage analytics for [CLIProxyAPI](https://github.com/router-f
 
 The native plugin aggregates the official CPA usage feed by calendar day in SQLite and serves a dashboard inside the management center. Filter by client key, provider, model, account, date, and outcome. The dashboard includes token and record trends, provider share, client rankings, average latency and streaming time to first token, HTTP failure groups, and CSV export.
 
-The date calendar follows the CPAMC theme and dropdown styling, with keyboard navigation, inclusive range limits, and viewport-aware positioning.
+The dashboard follows the CPA panel’s light, white, dark, or system theme without reloading. The date calendar follows the CPAMC theme and dropdown styling, with keyboard navigation, inclusive range limits, and viewport-aware positioning.
 
 ## Install
 
@@ -55,7 +55,7 @@ No panel upgrade is required. Sign into the stock, same-origin CPA panel with **
 
 Same-origin saved login is required by the stock panel: unsaved and cross-origin sessions cannot supply a management key. Those cases display a notice to return to CPA login. The previously available [panel patch](integrations/cpamc-client-usage.patch) remains optional for users who already use it; it is not needed for this release.
 
-Opening the dashboard with a saved same-origin CPA login imports missing client names from this browser’s remarks for the same connection. Existing names are preserved. Unnamed clients display their masked key. Use the manual sync action to apply changed panel names and refresh the full key list.
+Opening the dashboard with a saved same-origin CPA login imports missing client names from this browser’s remarks for the same connection. Existing names are preserved. Unnamed clients display their masked key. Manage remarks in the CPA panel. In Data Management you can refresh client remarks and upstream account names from CPA.
 
 Use Refresh All in the CPA toolbar to reload the statistics.
 

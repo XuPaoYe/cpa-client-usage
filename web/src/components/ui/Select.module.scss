@@ -94,6 +94,12 @@
 }
 
 .option {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   padding: 8px 12px;
   border-radius: $radius-md;
   border: 1px solid transparent;

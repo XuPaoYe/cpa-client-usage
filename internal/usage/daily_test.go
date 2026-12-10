@@ -102,6 +102,7 @@ func TestDailyStoreDedupClearAndPersistence(t *testing.T) {
 		t.Fatal(err)
 	}
 	cutoff := time.Date(2026, 12, 6, 2, 0, 0, 0, time.UTC)
+	s.clock = func() time.Time { return cutoff.Add(-time.Second) }
 	r := sample("one", "synthetic-daily-client", "codex")
 	r.RequestedAt = cutoff.Add(-time.Second)
 	ingest(t, s, r)

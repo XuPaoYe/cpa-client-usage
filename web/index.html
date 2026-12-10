@@ -10,9 +10,9 @@
       try {
         root.dataset.theme = window.parent !== window
           ? window.parent.document.documentElement.dataset.theme || "light"
-          : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "white";
       } catch {
-        root.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        root.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "white";
       }
     </script>
     <style>

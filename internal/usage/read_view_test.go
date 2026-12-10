@@ -94,8 +94,7 @@ func TestRetentionBoundaryAndMetadataSurviveCleanup(t *testing.T) {
 		record.RequestedAt = at
 		ingest(t, s, record)
 	}
-	id := s.ClientID("sk-retention-test-123", "", true)
-	if err := s.Rename(id, "saved name"); err != nil {
+	if _, err := s.FillKeyNames([]KeyInput{{Key: "sk-retention-test-123", Name: "saved name"}}); err != nil {
 		t.Fatal(err)
 	}
 	s.pruneExpired(context.Background(), cutoff)

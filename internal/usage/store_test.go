@@ -80,7 +80,7 @@ func TestKeyProviderIsolationDedupAndAuthoritativeTotal(t *testing.T) {
 	}
 }
 
-func TestPersistenceRenameSyncAndPrivacy(t *testing.T) {
+func TestPersistenceSyncAndPrivacy(t *testing.T) {
 	s, path := testStore(t)
 	key := "sk-actual-private-client-123456"
 	ingest(t, s, sample("event1", key, "codex"))
@@ -95,7 +95,7 @@ func TestPersistenceRenameSyncAndPrivacy(t *testing.T) {
 	if groups[0].Name != "超超" || groups[0].Calls != 1 {
 		t.Fatal(groups)
 	}
-	if e = s.Rename(id, "改名后"); e != nil {
+	if e = s.SyncKeys([]KeyInput{{Key: key, Name: "改名后"}}); e != nil {
 		t.Fatal(e)
 	}
 	if e = s.SyncKeys([]KeyInput{}); e != nil {

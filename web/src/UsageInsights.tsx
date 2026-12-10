@@ -109,14 +109,12 @@ function QualityDetail({
   managementKey,
   search,
   refresh,
-  onFailure,
 }: {
   managementKey: string;
   search: string;
   refresh: number;
-  onFailure: (bucket: FailureBucket) => void;
 }) {
-  const { data: quality, stale, pending, error, retry } = useSection<Quality>(
+  const { data: quality, pending, error, retry } = useSection<Quality>(
     managementKey,
     "report?" + search + "&section=quality",
     refresh,
@@ -141,22 +139,13 @@ function QualityDetail({
             {failureBuckets.map((bucket) => {
               const count = failed.get(bucket) ?? 0;
               return (
-                <button
-                  key={bucket}
-                  type="button"
-                  disabled={!count}
-                  aria-disabled={stale || undefined}
-                  title={count ? "查看此类失败的每日汇总" : undefined}
-                  onClick={() => {
-                    if (!stale) onFailure(bucket);
-                  }}
-                >
+                <div className="insight-row" key={bucket}>
                   <span>{failureLabels[bucket]}</span>
                   <span className="insight-meter" aria-hidden="true">
                     <i style={{ width: `${(count / totalFailures) * 100}%` }} />
                   </span>
                   <strong>{number(count)}</strong>
-                </button>
+                </div>
               );
             })}
           </div>
@@ -176,7 +165,6 @@ export function UsageQuality(props: {
   search: string;
   refresh: number;
   validDates: boolean;
-  onFailure: (bucket: FailureBucket) => void;
 }) {
   const [open, setOpen] = useState(false);
   return (
@@ -204,16 +192,14 @@ export function ClientModels({
   refresh,
   total,
   unit,
-  onSelect,
 }: {
   managementKey: string;
   search: string;
   refresh: number;
   total: number;
   unit: TokenUnit;
-  onSelect: (model: ModelUsage) => void;
 }) {
-  const { data: models, stale, pending, error, retry } =
+  const { data: models, pending, error, retry } =
     useSection<ModelUsage[]>(
       managementKey,
       "report?" + search + "&section=client_models",
@@ -232,15 +218,7 @@ export function ClientModels({
         models.length ? (
           <div className="client-model-list">
             {models.map((model) => (
-              <button
-                key={JSON.stringify([model.provider, model.model])}
-                type="button"
-                aria-disabled={stale || undefined}
-                onClick={() => {
-                  if (!stale) onSelect(model);
-                }}
-                title={`查看 ${model.model} 每日用量汇总`}
-              >
+              <div className="insight-row" key={JSON.stringify([model.provider, model.model])}>
                 <span className="client-model-name">
                   <strong>{model.model}</strong>
                   <small>{model.provider}</small>
@@ -268,7 +246,7 @@ export function ClientModels({
                 <span className="client-model-calls">
                   {number(model.calls)} 条
                 </span>
-              </button>
+              </div>
             ))}
           </div>
         ) : (

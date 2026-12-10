@@ -45,7 +45,7 @@ export function Select({
   placeholder,
   className,
   dropdownClassName,
-  dropdownMinWidth,
+  dropdownMinWidth = 152,
   disabled = false,
   ariaLabel,
   ariaLabelledBy,
@@ -298,6 +298,7 @@ export function Select({
               id={`${selectId}-option-${index}`}
               type="button"
               role="option"
+              title={opt.label}
               aria-selected={active}
               className={`${styles.option} ${active ? styles.optionActive : ""} ${highlighted ? styles.optionHighlighted : ""}`.trim()}
               onMouseMove={() => setHighlightedValue(opt.value)}

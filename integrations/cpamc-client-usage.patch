@@ -57,7 +57,7 @@ new file mode 100644
 index 0000000..89e57e1
 --- /dev/null
 +++ b/src/features/plugins/clientUsageBridge.ts
-@@ -0,0 +1,152 @@
+@@ -0,0 +1,140 @@
 +import { useEffect, useRef, type RefObject } from 'react';
 +import { apiClient } from '@/services/api/client';
 +import { useAuthStore, useLanguageStore } from '@/stores';
@@ -70,7 +70,7 @@ index 0000000..89e57e1
 +export function allowedClientUsageRequest(path: unknown, method: unknown): path is string {
 +  if (typeof path !== 'string' || path.length > 8192 || /[\\#\r\n]/.test(path)) return false;
 +  if (method === 'GET') return /^(health|report|events|export)(\?[^#]*)?$/.test(path);
-+  return method === 'POST' && ['keys/sync', 'keys/rename', 'accounts/sync'].includes(path);
++  return method === 'POST' && ['keys/sync', 'accounts/sync'].includes(path);
 +}
 +
 +/** A narrow bridge for the locally installed client-usage plugin, never a generic HTTP proxy. */
@@ -157,18 +157,6 @@ index 0000000..89e57e1
 +              name: names[apiKeyNameFingerprint(apiBase, key)] || '',
 +            })),
 +          });
-+        } else if (path === 'keys/rename') {
-+          if (
-+            !isRecord(message.body) ||
-+            typeof message.body.id !== 'string' ||
-+            typeof message.body.name !== 'string' ||
-+            message.body.name.length > 160
-+          )
-+            throw new Error('Invalid client name');
-+          body = await client.post(pluginBase + path, {
-+            id: message.body.id,
-+            name: message.body.name,
-+          });
 +        } else {
 +          body = await client.post(pluginBase + path, {});
 +        }
@@ -224,7 +212,7 @@ index 0000000..4fcf0aa
 +    expect(allowedClientUsageRequest('report?start=2026-12-01', 'GET')).toBe(true);
 +    expect(allowedClientUsageRequest('export?provider=codex', 'GET')).toBe(true);
 +    expect(allowedClientUsageRequest('keys/sync', 'POST')).toBe(true);
-+    expect(allowedClientUsageRequest('keys/rename', 'POST')).toBe(true);
++    expect(allowedClientUsageRequest('keys/rename', 'POST')).toBe(false);
 +    expect(allowedClientUsageRequest('accounts/sync', 'POST')).toBe(true);
 +  });
 +  test('rejects arbitrary endpoints, URL escapes and mutations', () => {
