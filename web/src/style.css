@@ -663,21 +663,16 @@ small {
   width: 205px;
   padding: 7px 10px;
 }
-.details-body {
-  display: flex;
-  flex-direction: column;
-  block-size: clamp(305px, 49vh, 430px);
+.rank-list {
+  max-block-size: clamp(305px, 49vh, 430px);
+  overflow: auto;
 }
-.details-body:has(.rank-row[aria-expanded="true"]) {
-  block-size: clamp(390px, 73vh, 620px);
+.rank-list:has(.rank-row[aria-expanded="true"]) {
+  max-block-size: clamp(390px, 73vh, 620px);
 }
-.details-body > .rank-list,
-.details-body > .table-scroll,
-.events-placeholder {
-  flex: 1;
-  min-block-size: 0;
+.details-body > .empty {
+  padding-block: 20px;
 }
-.details-body > .rank-list,
 .table-scroll {
   overflow: auto;
   scrollbar-gutter: stable;
