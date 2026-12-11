@@ -30,7 +30,7 @@ export function MetricCards({totals:t,buckets,unit,loading,busy}:{totals?:Totals
   const scale=10**Math.floor(Math.log10(Math.max(1,ms??1))), limit=scale*([1,2,5,10].find(n=>scale*n>=(ms??0))??10);
   const hourly=buckets[0]?.at.includes("T"), period=hourly?"小时":"日";
   const cards=[
-    {kind:"tokens",label:"已上报 Token",value:t&&!missing?formatTokens(t.total,unit):"—",badge:"",sub:missing?"总量未上报":t?.missing_usage||t?.incomplete_usage?"部分未上报":"",art:null,icon:"trend"},
+    {kind:"tokens",label:"已上报 Token",value:t&&!missing?formatTokens(t.total,unit):"—",badge:"",sub:"",art:null,icon:"trend"},
     {kind:"calls",label:"用量记录",value:t?number(t.calls):"—",badge:t?.calls&&buckets.length?period+"均 "+number(t.calls/buckets.length):"",sub:"含重试与附加模型用量",art:<Spark values={buckets.map(b=>b.Calls)}/>,icon:"rows"},
     {kind:"success",label:"记录成功率",value:t?formatPercent(t.calls-t.failures,t.calls):"—",badge:"按记录",sub:t?.calls?number(t.failures)+" 条失败":"暂无记录",art:<SuccessRing rate={rate}/>,icon:"pulse"},
     {kind:"latency",label:"平均耗时",value:ms!=null?formatLatency(ms):"—",badge:ms!=null?"0–"+formatLatency(limit):"",sub:"已上报耗时的记录",art:<TimeDial ms={ms} limit={limit}/>,icon:"clock"}

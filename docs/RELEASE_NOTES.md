@@ -1,9 +1,7 @@
-## CPA Client Usage v0.1.30
+## CPA Client Usage v0.1.31
 
-- 简化「已上报 Token」卡片：总量只显示一次，移除重复的精确数字、峰值和迷你图。仅当数据缺失时显示简短提示。
-- 仍可通过 Token 单位选择「完整数值」，或从 CSV 查看精确计数。
+- 「已上报 Token」卡片只显示总量，移除下方的缺失提示。有记录但没有可用总量时显示「—」；统计和 CSV 导出不变。
 
 ## English
 
-- Show the reported token total once, without a duplicate exact count, peak badge, or sparkline. A short note appears only when usage is missing.
-- Exact counts remain available in the full-number display mode and CSV exports.
+- Remove missing-data notes from the reported token card. A dash still indicates records with no reported total. Accounting and CSV exports are unchanged.
