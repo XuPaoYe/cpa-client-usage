@@ -2,7 +2,7 @@
 
 # CPA Client Usage
 
-适配 CLIProxyAPI / CPAMC 的客户端 Key 用量统计插件，版本 `0.1.29`。
+适配 CLIProxyAPI / CPAMC 的客户端 Key 用量统计插件，版本 `0.1.30`。
 
 插件在 CPA 进程内运行，用量保存到本地 SQLite。页面内置在动态库中，从管理面板侧栏的“用量统计”打开，不需要另开 Node/Python 服务。
 
@@ -13,7 +13,7 @@
 - 输入、输出、推理、缓存读取、缓存创建、宿主报告总 Token、用量记录数、失败、平均耗时、流式首字延迟和最近调用时间。
 - 可展开的质量诊断显示 429、5xx 等失败分布。展开客户端 Key 可查看按 Token 排序的前 5 个提供商／模型组合。
 - 今天、近 7/30 天、自定义日期；可配置 IANA 时区，按本地自然日汇总，空白日期补零。
-- Token 显示单位统一切换：自动、M（百万）、亿、完整整数。例如 `12.35 M`、`1.26 亿`；总量卡保留精确数值，CSV 始终导出原始整数。
+- Token 显示单位统一切换：自动、M（百万）、亿、完整整数。例如 `12.35 M`、`1.26 亿`；总量卡只显示一次所选单位的数值，需要精确值可选择「完整数值」，CSV 始终导出原始整数。
 - 客户端 Key 自动补齐缺失名称；备注由 CPA 面板管理，移除配置后保留用量历史。
 - CSV 按天、客户端 Key、供应商、模型和账号导出用量汇总，含 Token 分项、失败数、平均耗时、流式平均首字延迟和用量缺失数。单次最多导出 10,000 行，超出时提示缩小筛选范围。
 - 本地持久化、执行 ID 去重、事务写入；不保存原始 Key、请求/响应正文或完整响应头。
@@ -152,11 +152,11 @@ make verify
 make package
 ```
 
-macOS 发布包位于 `dist/client-usage_0.1.29_darwin_arm64.zip`。Linux 使用 Debian 12 容器构建，插件动态库的 CPU 和 C 运行库必须与宿主匹配。
+macOS 发布包位于 `dist/client-usage_0.1.30_darwin_arm64.zip`。Linux 使用 Debian 12 容器构建，插件动态库的 CPU 和 C 运行库必须与宿主匹配。
 
 ```sh
 docker build --output type=local,dest=dist -f Dockerfile.linux .
-python3 scripts/container-smoke.py dist/client-usage_0.1.29_linux_arm64.zip --platform linux/arm64
+python3 scripts/container-smoke.py dist/client-usage_0.1.30_linux_arm64.zip --platform linux/arm64
 ```
 
 在 amd64 Linux 上将文件名和 `--platform` 中的 `arm64` 改为 `amd64`。该测试使用官方 CPA 镜像和本地模拟上游。

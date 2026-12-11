@@ -1,7 +1,9 @@
-## CPA Client Usage v0.1.29
+## CPA Client Usage v0.1.30
 
-- 修复用量排行在条目较少、搜索无结果或收起明细后仍占据大片空白的问题。桌面和手机端都按内容显示高度；条目较多时仍可在排行内滚动，表头保持可见。
+- 简化「已上报 Token」卡片：总量只显示一次，移除重复的精确数字、峰值和迷你图。仅当数据缺失时显示简短提示。
+- 仍可通过 Token 单位选择「完整数值」，或从 CSV 查看精确计数。
 
 ## English
 
-- Rankings now fit their contents on desktop and mobile, including short lists, empty search results, and collapsed details. Long lists still scroll within the panel and keep the column headings visible.
+- Show the reported token total once, without a duplicate exact count, peak badge, or sparkline. A short note appears only when usage is missing.
+- Exact counts remain available in the full-number display mode and CSV exports.

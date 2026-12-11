@@ -6,7 +6,7 @@ import sys
 import zipfile
 
 library=Path(sys.argv[1]);goos,arch=sys.argv[2:4]
-version='0.1.29';out=Path('dist')/f'client-usage_{version}_{goos}_{arch}.zip'
+version='0.1.30';out=Path('dist')/f'client-usage_{version}_{goos}_{arch}.zip'
 with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
     z.write(library,library.name)
     for path in ['README_CN.md','LICENSE','THIRD_PARTY_NOTICES.md','examples/config.yaml','assets/logo.svg','assets/logo.png']:

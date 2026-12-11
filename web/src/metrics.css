@@ -26,6 +26,8 @@
 .metric-card .metric-number {grid-column:1/-1;grid-row:1;align-self:center;width:max-content;max-width:100%;margin:0;font:650 clamp(17px,calc(91cqi / var(--digits) / .7),34px)/1.06 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.045em;font-variant-numeric:tabular-nums;color:var(--text-primary);z-index:1}
 .metric-unit {font-size:.64em;font-weight:550;letter-spacing:-.015em;color:var(--text-secondary)}
 .metric-foot {grid-row:2;grid-column:1;min-width:0;font-size:12px;line-height:1.45;color:var(--text-tertiary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.metric-tokens .metric-foot {grid-column:1/-1}
+.metric-tokens .metric-number {white-space:nowrap}
 .metric-art {grid-column:2;grid-row:2;position:relative;height:17px;pointer-events:none;color:var(--metric-ink)}
 .metric-art .mini {position:absolute;bottom:0;right:0;display:block;width:100%;max-width:96px;height:auto;max-height:44px;overflow:visible}
 .metric-art .success-ring {max-width:48px}

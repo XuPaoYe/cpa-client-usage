@@ -451,7 +451,7 @@ func (s *Store) syncKeys(keys []KeyInput, fillOnly bool) (bool, error) {
 
 func (s *Store) Health() map[string]any {
 	return map[string]any{
-		"version": "0.1.29", "opened_at": s.opened.Format(time.RFC3339),
+		"version": "0.1.30", "opened_at": s.opened.Format(time.RFC3339),
 		"committed_since_start": s.accepted.Load(), "duplicates_since_start": s.duplicates.Load(),
 		"ingest_errors_since_start": s.errors.Load(), "ignored_before_clear_since_start": s.ignoredBeforeClear.Load(), "storage": "SQLite WAL / synchronous FULL",
 		"counting": "usage records", "quota_available": false,
