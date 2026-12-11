@@ -39,6 +39,7 @@ import { Select } from "./components/ui/Select";
 import { DateRangePicker } from "./components/ui/DateRangePicker";
 import {
   allTotalsMissing,
+  usagePeriod,
   formatPercent,
   formatTokens,
   type TokenUnit,
@@ -614,6 +615,7 @@ function App() {
     const end = dateInZone(new Date(), filters.timezone);
     changeFilters({ start: daysBefore(end, days - 1), end });
   }
+  const shownRange = new URLSearchParams(reportQuery);
   const totals = report?.totals,
     options = report?.options;
   const totalMissing = !!totals && allTotalsMissing(totals.calls, totals.total);
@@ -841,7 +843,7 @@ function App() {
             />
           </div>
         </div>
-        <MetricCards totals={totals} buckets={report?.trend ?? []} unit={unit} loading={initialLoading} busy={initialLoading || loading} />
+        <MetricCards periodLabel={usagePeriod(shownRange.get("start"), shownRange.get("end"), today)} totals={totals} buckets={report?.trend ?? []} unit={unit} loading={initialLoading} busy={initialLoading || loading} />
         <div className="chart-row">
           <UsageTrend
             buckets={report?.trend ?? []}

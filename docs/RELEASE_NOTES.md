@@ -1,7 +1,7 @@
-## CPA Client Usage v0.1.31
+## CPA Client Usage v0.1.32
 
-- 「已上报 Token」卡片只显示总量，移除下方的缺失提示。有记录但没有可用总量时显示「—」；统计和 CSV 导出不变。
+- Token 概览卡下方显示统计周期，如「今日累计」「近 7 天累计」或自定义起止日期。切换筛选时，周期与已显示的总量一起更新。
 
 ## English
 
-- Remove missing-data notes from the reported token card. A dash still indicates records with no reported total. Accounting and CSV exports are unchanged.
+- The token overview card shows the period covered by its total, including custom date ranges. The caption updates together with the reported value when filters change.

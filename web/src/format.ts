@@ -1,3 +1,5 @@
+import { rangeDays } from "./components/ui/calendar";
+
 export type TokenUnit = "auto" | "million" | "yi" | "full";
 
 export function formatTokens(n: number, unit: TokenUnit = "auto"): string {
@@ -44,4 +46,19 @@ export function formatPercent(part: number, total: number): string {
 // CPA uses zero for a missing total. An empty group still has a known sum of zero.
 export function allTotalsMissing(calls: number, total: number): boolean {
   return calls > 0 && total === 0;
+}
+
+export function usagePeriod(start: string | null, end: string | null, today: string): string {
+  if (!start || !end) return "";
+  if (end === today) {
+    if (start === end) return "今日累计";
+    const days = rangeDays(start, end);
+    if (days === 7 || days === 30) return `近 ${days} 天累计`;
+  }
+  const [y, m, d] = start.split("-").map(Number);
+  const [ey, em, ed] = end.split("-").map(Number);
+  const first = (y !== ey ? y + "年" : "") + m + "月" + d + "日";
+  if (start === end) return first + "累计";
+  const last = (y !== ey ? ey + "年" : "") + (m !== em || y !== ey ? em + "月" : "") + ed + "日";
+  return first + "至" + last + "累计";
 }
