@@ -2,7 +2,7 @@
 
 # CPA Client Usage
 
-适配 CLIProxyAPI / CPAMC 的客户端 Key 用量统计插件，版本 `0.1.32`。
+CLIProxyAPI（CPA）的 **API Key 用量统计与 Token 排行**插件，版本 `0.1.32`。在 CPAMC 管理面板里查看哪个 Key 消耗的 Token 最多、主要调用哪些模型，以及每日用量如何变化。
 
 插件在 CPA 进程内运行，用量保存到本地 SQLite。页面内置在动态库中，从管理面板侧栏的“用量统计”打开，不需要另开 Node/Python 服务。
 
@@ -22,7 +22,9 @@
 
 ## 安装插件
 
-使用与你**运行 CPA 的机器**一致的系统/CPU 包。管理面板在哪台电脑打开，并不能决定插件应使用哪个平台的包。
+在 CPA 管理面板打开 **插件 → 商店**，搜索 **`client-usage`**，选择作者 **XuPaoYe** 的条目安装。
+
+手动安装时，使用与你**运行 CPA 的机器**一致的系统/CPU 包。管理面板在哪台电脑打开，并不能决定插件应使用哪个平台的包。
 
 以 macOS Apple Silicon 为例，停止 CPA 后解压发布包，将动态库放到 CPA 配置的插件目录：
 
@@ -133,7 +135,7 @@ JSON/CSV 统计接口由 CPA 管理鉴权保护；公开页面资源只包含静
 - 浏览器验证了官方原版面板勾选“记住密码”后复用登录、未勾选时显示提示、Key/提供商筛选、Token 单位切换和官方下拉菜单。
 - 未连接你的真实 CPA 实例，没有改动你的生产配置，也没有调用真实付费模型。
 
-源码仓库为 [XuPaoYe/cpa-client-usage](https://github.com/XuPaoYe/cpa-client-usage)，安装包通过 GitHub Releases 发布。官方插件商店已收录，可以搜索“客户端 Key 用量统计”安装。
+源码仓库为 [XuPaoYe/cpa-client-usage](https://github.com/XuPaoYe/cpa-client-usage)，安装包通过 GitHub Releases 发布。官方插件商店已收录，搜索 `client-usage` 即可找到。
 
 如果需要手动配置插件源，可在 CPA 配置中添加以下地址。
 

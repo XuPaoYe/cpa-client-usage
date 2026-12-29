@@ -2,9 +2,9 @@
 
 # CPA Client Usage
 
-Per-client API key usage analytics for [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI).
+A [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI) plugin for **API key usage analytics and token tracking**. See which client keys use the most tokens, which models they call, and how usage changes over time.
 
-[中文安装与使用说明](README_CN.md)
+[中文说明：API Key 用量统计与 Token 排行](README_CN.md) · [Download](https://github.com/XuPaoYe/cpa-client-usage/releases/latest)
 
 The native plugin aggregates the official CPA usage feed by calendar day in SQLite and serves a dashboard inside the management center. Filter by client key, provider, model, account, date, and outcome. The dashboard includes token and record trends, provider share, client rankings, average latency and streaming time to first token, HTTP failure groups, and CSV export.
 
@@ -12,7 +12,9 @@ The dashboard follows the CPA panel’s light, white, dark, or system theme with
 
 ## Install
 
-Download the archive matching the **CPA server's** platform from [Releases](https://github.com/XuPaoYe/cpa-client-usage/releases). Release packages are available for Linux, macOS, and Windows on both amd64 and arm64. Linux libraries target Debian 12 / glibc 2.36.
+In the CPA management panel, open **Plugins → Store**, search for **`client-usage`**, and select the entry by **XuPaoYe**.
+
+For manual installation, download the archive matching the **CPA server's** platform from [Releases](https://github.com/XuPaoYe/cpa-client-usage/releases). Release packages are available for Linux, macOS, and Windows on both amd64 and arm64. Linux libraries target Debian 12 / glibc 2.36.
 
 Extract the library into the corresponding plugin directory, for example:
 
